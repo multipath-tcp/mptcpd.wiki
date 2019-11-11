@@ -123,7 +123,7 @@ static void foo_exit(void)
 L_PLUGIN_DEFINE(MPTCPD_PLUGIN_DESC,
                 PLUGIN_NAME,
                 "foo path management plugin",
-                FOO_PLUGIN_VERSION,
+                PLUGIN_VERSION,
                 L_PLUGIN_PRIORITY_DEFAULT,
                 foo_init,
                 foo_exit)
