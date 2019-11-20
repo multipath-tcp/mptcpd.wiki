@@ -25,7 +25,6 @@ A very basic implementation for `mptcpd` plugin `foo` could look like the follow
 #include <mptcpd/plugin.h>
 
 #define PLUGIN_NAME foo
-#define PLUGIN_VERSION "1.0"
 
 static void foo_new_connection(mptcpd_token_t token,
                                struct sockaddr const *laddr,
@@ -55,14 +54,14 @@ static void foo_new_address(mptcpd_token_t token,
                             struct sockaddr const *addr,
                             struct mptcpd_pm *pm)
 {
-    // Handle address advertised by peer.
+    // Handle address advertised by MPTCP capable peer.
 }
 
 static void foo_address_removed(mptcpd_token_t token,
                                 mptcpd_aid_t addr_id,
                                 struct mptcpd_pm *pm)
 {
-    // Handle address no longer advertised by peer.
+    // Handle address no longer advertised by MPTCP capable peer.
 }
 
 static void foo_new_subflow(mptcpd_token_t token,
@@ -80,7 +79,7 @@ static void foo_subflow_closed(mptcpd_token_t token,
                                bool backup,
                                struct mptcpd_pm *pm)
 {
-    // Handle new subflow closure.
+    // Handle MPTCP subflow closure.
 }
 
 static void foo_subflow_priority(mptcpd_token_t token,
@@ -89,7 +88,7 @@ static void foo_subflow_priority(mptcpd_token_t token,
                                  bool backup,
                                  struct mptcpd_pm *pm)
 {
-    // Handle change in subflow priority.
+    // Handle change in MPTCP subflow priority.
 }
 
 static struct mptcpd_plugin_ops const pm_ops = {
@@ -105,11 +104,11 @@ static struct mptcpd_plugin_ops const pm_ops = {
 
 static int foo_init(void)
 {
-    static char const name[] = #PLUGIN_NAME;
+    static char const name[] = L_STRINGIFY(PLUGIN_NAME);
 
     if (!mptcpd_plugin_register_ops(name, &pm_ops)) {
         l_error("Failed to initialize plugin '%s'.", name);
-        
+
         return -1;
     }
 
@@ -123,37 +122,72 @@ static void foo_exit(void)
 L_PLUGIN_DEFINE(MPTCPD_PLUGIN_DESC,
                 PLUGIN_NAME,
                 "foo path management plugin",
-                PLUGIN_VERSION,
+                VERSION,
                 L_PLUGIN_PRIORITY_DEFAULT,
                 foo_init,
                 foo_exit)
 ```
 
 ## Build
-Mptcpd plugins should be built as shared libraries.  Autotool enabled plugins could use a `Makefile.am` snippet such as the following to build the "`foo`" plugin mentioned above:
-```make
-## Get default mptcpd plugin directory.
-##
-## Alternatively get the default mptcpd plugin directory in your
-## configure script like so:
-##     MPTCPD_PLUGINDIR=
-##     PKG_CHECK_VAR([MPTCPD_PLUGINDIR], [mptcpd], [pkglibdir], ...)
-## and replace the below $(shell ...) call with a configure script
-## substitution.
-plugindir := $(shell pkg-config --variable=pkglibdir mptcpd)
+Mptcpd plugins should be built as shared libraries.  For example, given a [GNU Autotool](https://www.gnu.org/software/automake/manual/html_node/Autotools-Introduction.html) enabled `mptcpd` plugin called "`foo`", snippets of the `configure.ac` and `Makefile.am` could be implemented as follows.
+
+### `configure.ac`
+```autoconf
+AC_PREREQ([2.69])
+AC_INIT([foo_plugin], [0.1])
+
+AM_INIT_AUTOMAKE([foreign])
+LT_INIT([disable-static])
+
+AC_CONFIG_SRCDIR([foo.c])
+AC_CONFIG_MACRO_DIRS([m4])
+
+# ---------------------------------------------------------------
+# Checks for programs.
+# ---------------------------------------------------------------
+AC_PROG_CC_STDC
+AM_PROG_CC_C_O
+
+# ---------------------------------------------------------------
+# Checks for libraries.
+# ---------------------------------------------------------------
+# Find mptcpd.
+PKG_CHECK_MODULES([MPTCPD], [mptcpd])
+
+# Determine default mptcpd plugin directory.
+PKG_CHECK_VAR([MPTCPD_PLUGINDIR], [mptcpd], [plugindir])
+
+# ---------------------------------------------------------------
+# Generate our build files.
+# ---------------------------------------------------------------
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT
+```
+
+### `Makefile.am`
+```Makefile
+## "plugindir" specifies where plugins should be installed.
+## Override as needed if the default mptcpd plugin directory
+## is not used.
+plugindir = @MPTCPD_PLUGINDIR@
 plugin_LTLIBRARIES = foo.la
 
 foo_la_SOURCES = foo.c
+foo_la_CFLAGS  = $(MPTCPD_CFLAGS)
 foo_la_LDFLAGS = -no-undefined -module -avoid-version
-foo_la_LIBADD  = $(top_builddir)/lib/libmptcpd.la
+foo_la_LIBADD  = $(MPTCPD_LIBS)
 ``` 
 
 ## Installation
-Plugin binaries should be installed in the plugin directory specified in the `mptcpd` configuration file.  For example, plugins would be installed in the directory `/usr/lib/mptcpd` if the `mptcpd` configuration file found at `/etc/mptcpd/mptcpd.conf` contains an entry such as the following:
+Plugins should be installed in the plugin directory specified in the `mptcpd` configuration file.  This normally corresponds to the compile-time default plugin directory (e.g. the result of the command `pkg-config --variable=plugindir mptcpd`), but the default could be potentially overridden if the `mptcpd` configuration was changed.  For example, plugins would be installed in the directory `/usr/lib/mptcpd` if the `mptcpd` configuration file found at `/etc/mptcpd/mptcpd.conf` contains an entry such as the following:
 ```ini
 # ----------------
 # Plugin directory
 # ----------------
 plugin-dir=/usr/lib/mptcpd
 ```
-The exception to this rule is to install plugins in the directory provided in the `mptcpd` `--plugin-dir` command line option since it will override the directory specified in the configuration file.
+or installed in the directory specified in the `mptcpd` `--plugin-dir` command line option.  The order of precedence is:
+1. command line
+2. configuration file
+3. compile-time default
+
