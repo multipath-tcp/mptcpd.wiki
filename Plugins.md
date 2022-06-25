@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: BSD-3-Clause
-     Copyright (c) 2017-2019, Intel Corporation -->
+     Copyright (c) 2017-2019, 2022, Intel Corporation -->
 
 ## Overview
 MPTCP path management in the Multipath TCP Daemon is implemented through plugins.  Concrete path management strategies implement the [`mptcpd` plugin API](https://intel.github.io/mptcpd/doc/html/plugin_8h.html).  One such example is the _single-subflow-per-interface_ [`sspi`](https://github.com/intel/mptcpd/blob/master/plugins/path_managers/sspi.c) reference plugin.
@@ -8,7 +8,7 @@ MPTCP path management in the Multipath TCP Daemon is implemented through plugins
 `mptcpd` leverages the Embedded Linux Library [plugin interface](https://git.kernel.org/pub/scm/libs/ell/ell.git/tree/ell/plugin.h) for its underlying plugin infrastructure, and consequently expects plugins to use the ELL plugin conventions.  At a basic level, this involves calling the ELL `L_PLUGIN_DEFINE()` macro with plugin-specific arguments, with the exception of the `symbol` argument which must be `MPTCPD_PLUGIN_DESC`.  At program start `mptcpd` will then load all plugins in the plugin directory, and call the `init` function used in the `L_PLUGIN_DEFINE()` macro.
 
 ### MPTCP Event Handlers
-Plugins define each of the mptcpd plugin API functions found in the [`mptcpd_plugin_ops`](https://intel.github.io/mptcpd/doc/html/structmptcpd__plugin__ops.html) structure, and register those path management operations with `mptcpd` in the plugin `init` function by calling the [`mptcpd_plugin_register_ops()`](https://intel.github.io/mptcpd/doc/html/plugin_8h.html) function.  These functions each correspond to a specific MPTCP event (e.g. _new connection_, _new subflow_, etc.) defined in the Linux kernel [MPTCP generic netlink API](https://github.com/intel/mptcpd/blob/master/include/linux/mptcp.h).
+Plugins define each of the mptcpd plugin API functions found in the [`mptcpd_plugin_ops`](https://intel.github.io/mptcpd/doc/html/structmptcpd__plugin__ops.html) structure, and register those path management operations with `mptcpd` in the plugin `init` function by calling the [`mptcpd_plugin_register_ops()`](https://intel.github.io/mptcpd/doc/html/plugin_8h.html) function.  These functions each correspond to a specific MPTCP event (e.g. _new connection_, _new subflow_, etc.) defined in the Linux kernel [MPTCP generic netlink API](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git/tree/include/uapi/linux/mptcp.h).
 
 ### MPTCP Commands
 There are times when a plugin may need to alter MPTCP connections or subflows, such as explicitly advertising new network addresses.  `mptcpd` exposes a path management command API corresponding to the commands defined in the MPTCP generic netlink API that may be leveraged by plugins.  The path management command functions are declared in the [`<mptcpd/path_manager.h>`](https://intel.github.io/mptcpd/doc/html/include_2mptcpd_2path__manager_8h.html) header.
