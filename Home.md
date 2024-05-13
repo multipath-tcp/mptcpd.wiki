@@ -12,4 +12,6 @@ information (e.g. available remote addresses), available network
 interfaces, request new MPTCP subflows, handle requests for subflows,
 etc.
 
-**TODO**: Complete mptcpd Wiki home page.
+Please reference [mptcpd.mptcp.dev](https://mptcpd.mptcp.dev) for `mptcpd`
+documentation, and [mptcp.dev](https://mptcp.dev) for the overall Multipath TCP for Linux
+project.
