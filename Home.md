@@ -13,5 +13,6 @@ interfaces, request new MPTCP subflows, handle requests for subflows,
 etc.
 
 Please reference [mptcpd.mptcp.dev](https://mptcpd.mptcp.dev) for `mptcpd`
-documentation, and [mptcp.dev](https://mptcp.dev) for the overall Multipath TCP for Linux
-project.
+documentation, the [Plugins](https://github.com/multipath-tcp/mptcpd/wiki/Plugins)
+page for a higher level documentation, and [mptcp.dev](https://mptcp.dev)
+for the overall Multipath TCP for Linux project.
