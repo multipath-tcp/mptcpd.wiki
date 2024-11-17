@@ -27,7 +27,7 @@ recommended when NetworkManager 1.40 or newer is not available, or
 when advanced per-connection path management is needed, using the
 userspace path-manager and a custom-made
 [plugin](https://github.com/multipath-tcp/mptcpd/wiki/Plugins) using
-the C API.
+the [C API](https://mptcpd.mptcp.dev/doc/html/).
 
 ## Documentation
 
