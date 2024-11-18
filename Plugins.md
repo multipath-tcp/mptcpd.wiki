@@ -2,7 +2,11 @@
      Copyright (c) 2017-2019, 2022, Intel Corporation -->
 
 ## Overview
-MPTCP path management in the Multipath TCP Daemon is implemented through plugins.  Concrete path management strategies implement the [`mptcpd` plugin API](https://mptcpd.mptcp.dev/doc/html/plugin_8h.html).  One such example is the _single-subflow-per-interface_ [`sspi`](https://github.com/multipath-tcp/mptcpd/blob/master/plugins/path_managers/sspi.c) reference plugin.
+MPTCP path management in the Multipath TCP Daemon is implemented through plugins.  Concrete path management strategies implement the [`mptcpd` plugin API](https://mptcpd.mptcp.dev/doc/html/plugin_8h.html). For more details about the MPTCP path-manager, please see this [global overview](https://www.mptcp.dev/pm.html).
+
+Note that the upstream MPTCP kernel implementation currently has two path-managers controllable via the [`net.mptcp.pm_type` sysctl](https://docs.kernel.org/networking/mptcp-sysctl.html), and `mptcpd` can control both of them:
+- The in-kernel one (`0`, default): the same rules are applied to all connections. Address endpoints and limits can be set from the userspace to control its behavior, see the _address-advertiser_ [`add_adv`](https://github.com/multipath-tcp/mptcpd/blob/main/plugins/path_managers/addr_adv.c) reference plugin.
+- The userspace one (`1`): different rules can be applied for each connection for advanced custom behaviour. The path-manager will then need to be controlled by a userspace daemon, see the _single-subflow-per-interface_ [`sspi`](https://github.com/multipath-tcp/mptcpd/blob/master/plugins/path_managers/sspi.c) reference plugin.
 
 ## Implementation
 `mptcpd` leverages the Embedded Linux Library [plugin interface](https://git.kernel.org/pub/scm/libs/ell/ell.git/tree/ell/plugin.h) for its underlying plugin infrastructure, and consequently expects plugins to use the ELL plugin conventions.  At a basic level, this involves calling the ELL `L_PLUGIN_DEFINE()` macro with plugin-specific arguments, with the exception of the `symbol` argument which must be `MPTCPD_PLUGIN_DESC`.  At program start `mptcpd` will then load all plugins in the plugin directory, and call the `init` function used in the `L_PLUGIN_DEFINE()` macro.
