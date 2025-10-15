@@ -9,7 +9,7 @@ Note that the upstream MPTCP kernel implementation currently has two path-manage
 - The userspace one (`1`): different rules can be applied for each connection for advanced custom behaviour. The path-manager will then need to be controlled by a userspace daemon, see the _single-subflow-per-interface_ [`sspi`](https://github.com/multipath-tcp/mptcpd/blob/master/plugins/path_managers/sspi.c) reference plugin.
 
 ## Implementation
-`mptcpd` leverages the Embedded Linux Library [plugin interface](https://git.kernel.org/pub/scm/libs/ell/ell.git/tree/ell/plugin.h) for its underlying plugin infrastructure, and consequently expects plugins to use the ELL plugin conventions.  At a basic level, this involves calling the ELL `L_PLUGIN_DEFINE()` macro with plugin-specific arguments, with the exception of the `symbol` argument which must be `MPTCPD_PLUGIN_DESC`.  At program start `mptcpd` will then load all plugins in the plugin directory, and call the `init` function used in the `L_PLUGIN_DEFINE()` macro.
+`mptcpd` leverages the Embedded Linux Library [plugin interface](https://git.kernel.org/pub/scm/libs/ell/ell.git/tree/ell/plugin.h) for its underlying plugin infrastructure, and consequently expects plugins to use the ELL plugin conventions.  At a basic level, this involves calling the ELL `L_PLUGIN_DEFINE()` macro with plugin-specific arguments, with the exception of the `symbol` argument which must be `MPTCPD_PLUGIN_DESC`.  At program start `mptcpd` will then load all plugins in the plugin directory, and call the `init` function used in the `L_PLUGIN_DEFINE()` macro. It is then important that the plugin directory is not world writeable, not to let other piece of code executed with extra permissions.
 
 ### MPTCP Event Handlers
 Plugins define each of the mptcpd plugin API functions found in the [`mptcpd_plugin_ops`](https://mptcpd.mptcp.dev/doc/html/structmptcpd__plugin__ops.html) structure, and register those path management operations with `mptcpd` in the plugin `init` function by calling the [`mptcpd_plugin_register_ops()`](https://mptcpd.mptcp.dev/doc/html/plugin_8h.html) function.  These functions each correspond to a specific MPTCP event (e.g. _new connection_, _new subflow_, etc.) defined in the Linux kernel [MPTCP generic netlink API](https://git.kernel.org/pub/scm/linux/kernel/git/netdev/net.git/tree/include/uapi/linux/mptcp.h).
@@ -194,4 +194,6 @@ or installed in the directory specified in the `mptcpd` `--plugin-dir` command l
 1. command line
 2. configuration file
 3. compile-time default
+
+Note: it is important that the plugin directory is not world writeable, not to let other piece of code executed with extra permissions.
 
