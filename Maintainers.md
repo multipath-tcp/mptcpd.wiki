@@ -7,7 +7,7 @@ This is a page for `mptcpd` maintainers.
 * Update the `NEWS` file
 * Update the `AUTHORS` file
 * Switch to the `main` branch and `git pull`
-* Create a signed tag (`git tag -s vX && git push $_`)
+* Create a signed tag (`git tag -s vX && git push --tags`)
 * Create the tarball (`git clean -ffdx -e ".*" && ./bootstrap && ./configure && make all check && make dist`)
 * Sign the tarball (`gpg --armor --detach-sign mptcpd-*.tar.gz`)
 * Update the `gh-pages` branch: rebase + generate doc + commit + check [website](https://mptcpd.mptcp.dev/doc/html/)
